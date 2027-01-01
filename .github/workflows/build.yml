@@ -19,6 +19,11 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
+      - name: Fix AndroidManifest
+        run: |
+          NS="http://\https://android.com"
+          printf '<?xml version="1.0" encoding="utf-8"?>\n<manifest xmlns:android="'"$NS"'">\n    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />\n    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />\n    <uses-feature android:glEsVersion="0x00030000" android:required="true" />\n    <application android:label="Far Engine" android:allowBackup="true">\n        <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="landscape">\n            <intent-filter>\n                <action android:name="android.intent.action.MAIN" />\n                <category android:name="android.intent.category.LAUNCHER" />\n            </intent-filter>\n        </activity>\n    </application>\n</manifest>\n' > app/src/main/AndroidManifest.xml
+
       - name: Build Debug APK
         run: gradle assembleDebug
 
@@ -27,5 +32,4 @@ jobs:
         with:
           name: app-debug
           path: app/build/outputs/apk/debug/app-debug.apk
-
 
