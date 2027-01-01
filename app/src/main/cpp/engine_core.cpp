@@ -8,6 +8,19 @@
 
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, "FarCryNative", __VA_ARGS__)
 
+// =========================================================================
+// [منطقة التعديلات المعزولة - أضف دوالك الجديدة هنا دون أي تعارض]
+// =========================================================================
+namespace {
+    void RunCustomAdditions(const char* gamePath) {
+        // السطر الجديد: يطبع رسالة تأكيد ومسار ملفات اللعبة في Logcat
+        LOGI("Custom additions loaded successfully! Game path: %s", gamePath);
+        
+        // يمكنك إضافة أي كود جديد خاص بك هنا مستقبلاً
+    }
+}
+// =========================================================================
+
 extern "C" JNIEXPORT jboolean JNICALL
 Java_com_port_farcrynative_MainActivity_isVulkanSupported(JNIEnv* env, jobject thiz) {
     VkApplicationInfo appInfo{};
@@ -31,7 +44,7 @@ Java_com_port_farcrynative_MainActivity_initEngine(JNIEnv* env, jobject thiz, js
     ANativeWindow* window = ANativeWindow_fromSurface(env, surface);
     if (!window) return;
 
-    // تهيئة OpenGL ES 3.0 كطبقة عرض مبدئية
+    // تهيئة عرض مبدئية OpenGL ES 3.0
     EGLDisplay display = eglGetDisplay(EGL_DEFAULT_DISPLAY);
     eglInitialize(display, nullptr, nullptr);
 
@@ -51,10 +64,15 @@ Java_com_port_farcrynative_MainActivity_initEngine(JNIEnv* env, jobject thiz, js
 
     eglMakeCurrent(display, eglSurface, eglSurface, context);
 
-    // رسم لون أزرق استوائي (شعار محيط Far Cry) للتأكد من عمل الشاشة
+    // للتأكد من عمل الشاشة (رسم لون أزرق استوائي Far Cry كشعار مبسط)
     glClearColor(0.0f, 0.45f, 0.65f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
     eglSwapBuffers(display, eglSurface);
 
-    LOGI("Far Cry 1 Native Engine Initialized on ARMv7!");
+    LOGI("Far Cry 1 Native Engine initialized on ARMv7!");
+
+    // ---> السطر الجديد لاستدعاء إضافاتك بأمان <---
+    const char* rawPath = env->GetStringUTFChars(game_path, nullptr);
+    RunCustomAdditions(rawPath);
+    env->ReleaseStringUTFChars(game_path, rawPath);
 }
